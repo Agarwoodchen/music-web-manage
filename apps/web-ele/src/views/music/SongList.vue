@@ -65,7 +65,7 @@ const gridOptions: VxeTableGridOptions<SongRow> = {
     { title: "风格", field: "genre", minWidth: 100 },
     { title: "发行日期", field: "release_date", minWidth: 150 },
     { title: "创建时间", field: "created_at", formatter: "formatDateTime", minWidth: 180 },
-    { title: "播放", field: "file_url", minWidth: 160, slots: { default: "player" } }, // 新增播放列
+    { title: "播放", field: "play", minWidth: 160, slots: { default: "player" } }, // 新增播放列
   ],
   exportConfig: {},
   height: "auto",
