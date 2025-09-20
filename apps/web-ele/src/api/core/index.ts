@@ -4,3 +4,5 @@ export * from './user';
 export * from './logs';
 export * from './userList';
 export * from './artist';
+export * from './upload';
+
