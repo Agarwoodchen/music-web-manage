@@ -36,3 +36,19 @@ export async function updateArtistApi(data: {
 }) {
   return requestClient.put<{ code: number; message: string }>('/musicManageArtists/update', data);
 }
+
+/**
+ * 新建歌手
+ * @param data 歌手信息，可选字段：name 必填，bio, avatar_url
+ */
+export async function addArtistApi(data: {
+  name: string;
+  bio?: string;
+  avatar_url?: string;
+}) {
+  return requestClient.post<{
+    code: number;
+    data: { id: number; name: string; bio?: string; avatar_url?: string };
+    message: string;
+  }>('/musicManageArtists/add', data);
+}

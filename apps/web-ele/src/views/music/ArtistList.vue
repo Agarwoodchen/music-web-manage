@@ -88,14 +88,15 @@ const gridOptions: VxeTableGridOptions<ArtistRow> = {
   },
 };
 
-const [Grid,gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function editArtist(row: ArtistRow) {
   // 这里可以打开弹窗或跳转页面编辑歌手信息
-//   console.log("编辑歌手", row);
+  //   console.log("编辑歌手", row);
   modalApi
     .setData({
-      row:row,
+      row: row,
+      state: 'edit'
     })
     .open();
 }
@@ -112,12 +113,26 @@ const [Modal, modalApi] = useVbenModal({
 // function openModal() {
 //   modalApi.open();
 // }
+const addArtist = async () => {
+    modalApi
+    .setData({
+      row: {
+        state: 'add'
+      },
+    })
+    .open();
+};
 </script>
 
 <template>
   <Page auto-content-height>
     <Modal :onRefresh="gridApi.query" />
-    <Grid>
+    <Grid table-title="歌手列表">
+      <template #toolbar-tools>
+        <ElButton class="mr-2" type="primary" @click="addArtist()">
+          新增
+        </ElButton>
+      </template>
       <!-- 头像列插槽 -->
       <template #avatar="{ row }">
         <ElImage

@@ -4,7 +4,12 @@ import { useVbenModal } from "@vben/common-ui";
 import { useVbenForm } from "#/adapter/form";
 // import { message } from 'ant-design-vue';
 import { ElMessage } from "element-plus";
-import { getArtistByIdApi, uploadFilesApi, updateArtistApi } from "#/api"; // 你需要在 api 里实现
+import {
+  getArtistByIdApi,
+  uploadFilesApi,
+  updateArtistApi,
+  addArtistApi,
+} from "#/api"; // 你需要在 api 里实现
 
 interface ArtistRow {
   id: number;
@@ -17,7 +22,6 @@ interface ArtistRow {
 const props = defineProps<{
   onRefresh: () => void;
 }>();
-
 
 // 用于存储传入的数据
 const formDataV1 = ref<ArtistRow>();
@@ -76,27 +80,28 @@ const [ArtistForm, formApi] = useVbenForm({
     },
   ],
   handleSubmit: async (values) => {
-    if (!formDataV1?.value.row.id) {
+    if (formDataV1.value.state === "edit" && !formDataV1?.value.row.id) {
       ElMessage.error("缺少歌手ID，无法修改");
       return;
     }
 
     try {
-      // 将 id 添加到提交数据中
       const dataToUpdate = { ...values, id: formDataV1?.value.row.id };
-      const response = await updateArtistApi(dataToUpdate);
-        ElMessage.success('修改成功')
-        modalApi.close(); 
-        props.onRefresh(); // 刷新表格
-    //   if (response) {
-    //     ElMessage.success("修改成功");
-    //     // modalApi.close(); // 提交后关闭弹窗
-    //     // 可选：刷新列表或获取最新歌手信息
-    //     // await getArtistsListApi();
-    //   } else {
-    //     ElMessage.error(`修改失败: ${response}`);
-    //   }
+      let response;
+
+      if (formDataV1.value.state === "edit") {
+        response = await updateArtistApi(dataToUpdate);
+      } else {
+        response = await addArtistApi(dataToUpdate);
+      }
+
+      ElMessage.success(
+        formDataV1.value.state === "edit" ? "修改成功" : "新增成功"
+      );
+      modalApi.close();
+      props.onRefresh();
     } catch (error: any) {
+      console.error(error);
       ElMessage.error(`请求异常: ${error.message || error}`);
     }
   },
@@ -108,6 +113,8 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: async (isOpen: boolean) => {
     formDataV1.value = modalApi.getData<Record<string, any>>();
     const rowId = formDataV1.value?.row?.id;
+    // console.log(formDataV1.value.state); //edit || add
+
     // console.log(rowId, "rowId");
 
     if (isOpen && rowId) {
