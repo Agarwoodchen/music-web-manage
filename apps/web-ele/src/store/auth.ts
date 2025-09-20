@@ -33,8 +33,12 @@ export const useAuthStore = defineStore('auth', () => {
     let userInfo: null | UserInfo = null;
     try {
       loginLoading.value = true;
-      const { accessToken } = await loginApi(params);
-
+      const { token } = await loginApi(params);
+      // const res = await loginApi(params);
+      const accessToken=token
+      // console.log(accessToken);
+      // debugger;
+      
       // 如果成功获取到 accessToken
       if (accessToken) {
         // 将 accessToken 存储到 accessStore 中
