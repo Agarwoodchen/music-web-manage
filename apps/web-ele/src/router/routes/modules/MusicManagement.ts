@@ -10,15 +10,15 @@ const routes: RouteRecordRaw[] = [
       order: 2,
     },
     children: [
-    //   {
-    //     name: 'SongManagement',
-    //     path: 'songs',
-    //     component: () => import('#/views/music/SongList.vue'),
-    //     meta: {
-    //       title: '歌曲管理',
-    //       icon: 'lucide:music-2',
-    //     },
-    //   },
+      {
+        name: 'SongManagement',
+        path: 'songs',
+        component: () => import('#/views/music/SongList.vue'),
+        meta: {
+          title: '歌曲管理',
+          icon: 'lucide:music-2',
+        },
+      },
     //   {
     //     name: 'AlbumManagement',
     //     path: 'albums',
