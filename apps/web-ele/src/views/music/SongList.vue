@@ -58,6 +58,7 @@ const gridOptions: VxeTableGridOptions<SongRow> = {
     { title: "ID", field: "id", minWidth: 70 },
     { title: "标题", field: "title", minWidth: 180 },
     { title: "歌手ID", field: "artist_id", minWidth: 100 },
+    { title: "歌手", field: "artist_name", minWidth: 100 },
     { title: "专辑ID", field: "album_id", minWidth: 100 },
     { title: "时长(秒)", field: "duration", minWidth: 100 },
     { title: "文件URL", field: "file_url", minWidth: 200 },

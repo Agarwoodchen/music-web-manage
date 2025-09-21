@@ -117,7 +117,7 @@ const [SongForm, formApi] = useVbenForm({
       return;
     }
     try {
-      console.log(values, "values");
+    //   console.log(values, "values");
       const { id } = formData.value.row;
       const payload = {
         ...values,
@@ -127,7 +127,7 @@ const [SongForm, formApi] = useVbenForm({
           : null, // 格式化为 'YYYY-MM-DD'
       };
 
-      console.log(payload, "payload");
+    //   console.log(payload, "payload");
       let response;
 
       if (formData.value.state === "edit") {
@@ -151,7 +151,7 @@ const [Modal, modalApi] = useVbenModal({
   footer: false,
   onOpenChange: async (isOpen: boolean) => {
     formData.value = modalApi.getData<Record<string, any>>();
-    console.log(formData.value);
+    // console.log(formData.value);
     const rowId = formData.value?.row?.id;
 
     if (isOpen && rowId) {
