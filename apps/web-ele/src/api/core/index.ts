@@ -6,4 +6,5 @@ export * from './userList';
 export * from './artist';
 export * from './upload';
 export * from './music';
+export * from './albums';
 

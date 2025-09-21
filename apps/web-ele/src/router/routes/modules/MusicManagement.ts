@@ -19,15 +19,15 @@ const routes: RouteRecordRaw[] = [
           icon: 'lucide:music-2',
         },
       },
-    //   {
-    //     name: 'AlbumManagement',
-    //     path: 'albums',
-    //     component: () => import('#/views/music/AlbumList.vue'),
-    //     meta: {
-    //       title: '专辑管理',
-    //       icon: 'lucide:disc',
-    //     },
-    //   },
+      {
+        name: 'AlbumManagement',
+        path: 'albums',
+        component: () => import('#/views/music/AlbumList.vue'),
+        meta: {
+          title: '专辑管理',
+          icon: 'lucide:disc',
+        },
+      },
       {
         name: 'ArtistManagement',
         path: 'artists',
