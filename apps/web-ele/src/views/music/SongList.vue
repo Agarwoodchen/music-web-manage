@@ -3,7 +3,7 @@ import type { VbenFormProps } from "#/adapter/form";
 import type { VxeTableGridOptions } from "#/adapter/vxe-table";
 
 import { Page } from "@vben/common-ui";
-import { ElMessage } from "element-plus";
+import { ElMessage ,ElButton,ElImage} from "element-plus";
 
 import { useVbenVxeGrid } from "#/adapter/vxe-table";
 import { getSongListApi } from "#/api"; // 假设你有获取歌曲接口
@@ -61,11 +61,33 @@ const gridOptions: VxeTableGridOptions<SongRow> = {
     { title: "专辑ID", field: "album_id", minWidth: 100 },
     { title: "时长(秒)", field: "duration", minWidth: 100 },
     { title: "文件URL", field: "file_url", minWidth: 200 },
-    { title: "封面", field: "cover_url", minWidth: 120, slots: { default: "cover" } },
+    {
+      title: "封面",
+      field: "cover_url",
+      minWidth: 120,
+      slots: { default: "cover" },
+    },
     { title: "风格", field: "genre", minWidth: 100 },
     { title: "发行日期", field: "release_date", minWidth: 150 },
-    { title: "创建时间", field: "created_at", formatter: "formatDateTime", minWidth: 180 },
-    { title: "播放", field: "play", minWidth: 160, slots: { default: "player" } }, // 新增播放列
+    {
+      title: "创建时间",
+      field: "created_at",
+      formatter: "formatDateTime",
+      minWidth: 180,
+    },
+    {
+      title: "播放",
+      field: "play",
+      minWidth: 160,
+      slots: { default: "player" },
+    }, // 新增播放列
+    {
+      title: "操作",
+      field: "action",
+      minWidth: 100,
+      slots: { default: "action" }, // 新增操作列插槽
+      fixed: "right",
+    },
   ],
   exportConfig: {},
   height: "auto",
@@ -102,15 +124,56 @@ const gridOptions: VxeTableGridOptions<SongRow> = {
   },
 };
 
-const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
+const [Grid,gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 const apiUrl = import.meta.env.VITE_GLOB_API_URL;
+
+import { useVbenModal, VbenButton } from "@vben/common-ui";
+
+import ExtraModal from "./components/songMadal.vue";
+
+const [Modal, modalApi] = useVbenModal({
+  // 连接抽离的组件
+  connectedComponent: ExtraModal,
+});
+
+// function openModal() {
+//   modalApi.open();
+// }
+const addSong = async () => {
+    modalApi
+    .setData({
+      row: {
+        state: 'add'
+      },
+    })
+    .open();
+};
+const editSong = async (row) => {
+    modalApi
+    .setData({
+      row: row,
+      state: 'edit'
+    })
+    .open();
+}
 </script>
 
 <template>
   <Page auto-content-height>
+    <Modal :onRefresh="gridApi.query" />
     <Grid table-title="歌曲列表">
+      <template #toolbar-tools>
+        <ElButton class="mr-2" type="primary" @click="addSong()">
+          新增
+        </ElButton>
+      </template>
       <template #cover="{ row }">
-        <img v-if="row.cover_url" :src="apiUrl+row.cover_url" alt="cover" style="width: 50px; height: 50px; object-fit: cover;" />
+        <ElImage
+          v-if="row.cover_url"
+          :src="apiUrl + row.cover_url"
+          alt="cover"
+          style="width: 50px; height: 50px; object-fit: cover"
+        />
         <span v-else>-</span>
       </template>
       <!-- 播放器 -->
@@ -119,9 +182,20 @@ const apiUrl = import.meta.env.VITE_GLOB_API_URL;
           v-if="row.file_url"
           :src="apiUrl + row.file_url"
           controls
-          style="width: 140px;"
+          style="width: 140px"
         />
         <span v-else>-</span>
+      </template>
+      <!-- 操作列插槽 -->
+      <template #action="{ row }">
+        <ElButton
+          class="buttonEdit"
+          type="primary"
+          size="small"
+          @click="editSong(row)"
+          style=""
+          >编辑</ElButton
+        >
       </template>
     </Grid>
   </Page>
