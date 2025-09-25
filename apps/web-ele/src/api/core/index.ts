@@ -7,4 +7,5 @@ export * from './artist';
 export * from './upload';
 export * from './music';
 export * from './albums';
+export * from './dailyRecommendation';
 
