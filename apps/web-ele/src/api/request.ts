@@ -2,7 +2,7 @@
  * 该文件可自行根据业务逻辑进行调整
  */
 import type { RequestClientOptions } from '@vben/request';
-
+import { useRouter } from 'vue-router';
 import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import {
@@ -26,7 +26,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     ...options,
     baseURL,
   });
-
+  const router = useRouter();
   /**
    * 重新认证逻辑
    */
@@ -35,14 +35,22 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     const accessStore = useAccessStore();
     const authStore = useAuthStore();
     accessStore.setAccessToken(null);
-    if (
-      preferences.app.loginExpiredMode === 'modal' &&
-      accessStore.isAccessChecked
-    ) {
-      accessStore.setLoginExpired(true);
-    } else {
-      await authStore.logout();
-    }
+    // if (
+    //   preferences.app.loginExpiredMode === 'modal' &&
+    //   accessStore.isAccessChecked
+    // ) {
+    //   accessStore.setLoginExpired(true);
+    // } else {
+    //   await authStore.logout();
+    // }
+    // 清理登录状态
+    await authStore.logout();
+
+    // 强制跳转到登录页
+    router.replace({
+      path: '/login',
+      query: { redirect: router.currentRoute.value.fullPath }, // 记录来源，登录后可以返回
+    });
   }
 
   /**
@@ -97,7 +105,15 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
       // 当前mock接口返回的错误字段是 error 或者 message
       const responseData = error?.response?.data ?? {};
+      const errorCode = responseData?.code;
       const errorMessage = responseData?.error ?? responseData?.message ?? '';
+
+      // ✅ 后端业务 code = 1，视为 token 失效
+      if (errorCode === 1) {
+        doReAuthenticate();
+        return;
+      }
+
       // 如果没有错误信息，则会根据状态码进行提示
       ElMessage.error(errorMessage || msg);
     }),
