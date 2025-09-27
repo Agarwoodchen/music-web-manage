@@ -94,3 +94,19 @@ export async function getRecommendationByIdApi(id: number) {
     message: string
   }>(`/dailyRecommendations/getRecommendationById/${id}`)
 }
+
+
+/**
+ * 搜索资源
+ * @param params 查询参数：type, keyword
+ */
+export async function searchResourceApi(params: {
+  type: 'song' | 'artist' | 'album' | 'playlist'
+  keyword: string
+}) {
+  return requestClient.get<{
+    code: number
+    data: { id: number; name: string }[]
+    message: string
+  }>('/search', { params })
+}

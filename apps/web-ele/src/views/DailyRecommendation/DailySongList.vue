@@ -11,7 +11,7 @@ import { getRecommendationsListApi } from "#/api"; // 需要新增/替换接口
 interface RecommendationRow {
   id: number;
   rec_date: string;
-  type: "song" | "artist" | "playlist" | "album"| "all";
+  type: "song" | "artist" | "playlist" | "album" | "all";
   item_id: number;
   position: number;
   source: "admin" | "system";
@@ -72,8 +72,19 @@ const gridOptions: VxeTableGridOptions<RecommendationRow> = {
   checkboxConfig: { highlight: true, labelField: "id" },
   columns: [
     { title: "ID", field: "id", minWidth: 70 },
+    {
+      title: "名称",
+      field: "item_detail", // 使用整个对象传给 formatter 或插槽
+      minWidth: 170,
+      formatter: ({ cellValue }) => cellValue?.title || cellValue?.name || "",
+    },
     { title: "推荐日期", field: "rec_date", minWidth: 120 },
-    { title: "推荐类型", field: "type", minWidth: 100 },
+    {
+      title: "推荐类型",
+      field: "type",
+      minWidth: 100,
+      slots: { default: "typeSlot" }, // 使用自定义插槽
+    },
     { title: "对象ID", field: "item_id", minWidth: 100 },
     { title: "排序位置", field: "position", minWidth: 100 },
     { title: "来源", field: "source", minWidth: 100 },
@@ -154,7 +165,29 @@ const editRecommendation = async (row) => {
 <template>
   <Page auto-content-height>
     <Modal :onRefresh="gridApi.query" />
+
     <Grid table-title="每日推荐列表">
+      <!-- 类型列插槽 -->
+      <template #typeSlot="{ row }">
+        <span
+          :style="{
+            color:
+              row.type === 'song'
+                ? '#409EFF'
+                : row.type === 'artist'
+                ? '#67C23A'
+                : row.type === 'album'
+                ? '#E6A23C'
+                : row.type === 'playlist'
+                ? '#F56C6C'
+                : '#606266',
+          }"
+        >
+          {{ row.type }}
+        </span>
+      </template>
+
+      <!-- 工具栏插槽 -->
       <template #toolbar-tools>
         <ElButton class="mr-2" type="primary" @click="addRecommendation()">
           新增
@@ -163,11 +196,7 @@ const editRecommendation = async (row) => {
 
       <!-- 操作列插槽 -->
       <template #action="{ row }">
-        <ElButton
-          type="primary"
-          size="small"
-          @click="editRecommendation(row)"
-        >
+        <ElButton type="primary" size="small" @click="editRecommendation(row)">
           编辑
         </ElButton>
       </template>
