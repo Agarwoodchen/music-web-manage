@@ -12,5 +12,5 @@ export async function getUserListApi(params?: {
   email?: string;
   role?: string;
 }) {
-  return requestClient.get<UserListResponse>('/user/users', { params });
+  return requestClient.get<UserListResponse>('/userManage/users', { params });
 }
